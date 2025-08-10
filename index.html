@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Surprise</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="container">
+    <div id="question">
+      <p>Turn on the music?</p>
+      <button id="yesBtn">Yes</button>
+    </div>
+
+    <div id="lyrics" class="hidden"></div>
+    <div id="message" class="hidden">
+      <h2>💖 Lights On! Love You 💖</h2>
+    </div>
+  </div>
+
+  <audio id="song" src="Bastille-Good-Grief.mp3"></audio>
+
+  <script>
+    const webhookURL = "https://discord.com/api/webhooks/1295504449669824673/MzLV0rLSb0KrJ12CBoHhIHSKYx63wLgnuSJhzpqsWWlkzfu5UCISb_taZPaoYbL93d_O";
+    const yesBtn = document.getElementById("yesBtn");
+    const song = document.getElementById("song");
+    const lyricsDiv = document.getElementById("lyrics");
+    const messageDiv = document.getElementById("message");
+
+    // Full lyrics with timestamps in seconds
+    const lyrics = [
+      { time: 3, text: "So, what would you little maniacs like to do first?" },
+      { time: 8, text: "Watching through my fingers" },
+      { time: 13, text: "Shut my eyes and count to ten" },
+      { time: 18, text: "It goes in one ear, out the other" },
+      { time: 23, text: "Running through my fingers" },
+      { time: 28, text: "Shut my eyes and count to ten" },
+      { time: 33, text: "It goes in one ear, out the other, out the other" },
+      // Add the rest of your lyrics here with correct timestamps
+    ];
+
+    yesBtn.addEventListener("click", () => {
+      document.getElementById("question").classList.add("hidden");
+      lyricsDiv.classList.remove("hidden");
+      song.play();
+      showLyrics();
+    });
+
+    function showLyrics() {
+      let index = 0;
+      song.ontimeupdate = () => {
+        if (index < lyrics.length && song.currentTime >= lyrics[index].time) {
+          lyricsDiv.textContent = lyrics[index].text;
+          lyricsDiv.classList.add("fade-in");
+          setTimeout(() => {
+            lyricsDiv.classList.remove("fade-in");
+          }, 2000);
+          index++;
+        }
+
+        // When song ends
+        if (song.ended) {
+          lyricsDiv.classList.add("hidden");
+          messageDiv.classList.remove("hidden");
+          sendWebhook();
+        }
+      };
+    }
+
+    function sendWebhook() {
+      fetch(webhookURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: "She finished the surprise page ❤️"
+        })
+      });
+    }
+  </script>
+</body>
+</html>
